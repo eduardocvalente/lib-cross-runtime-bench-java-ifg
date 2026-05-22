@@ -1,7 +1,7 @@
 # Cross Runtime Benchmark Library — Java Edition
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/eduardocvalente/lib-cross-runtime-bench-java-ifg)
-[![Java](https://img.shields.io/badge/java-11%2B-orange.svg)](https://openjdk.org/)
+[![Java](https://img.shields.io/badge/java-21%2B-orange.svg)](https://openjdk.org/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 > **Biblioteca de Benchmarking de Alta Precisão para aplicações Java**
