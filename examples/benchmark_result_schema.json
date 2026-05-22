@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cross-runtime-bench/benchmark_result_schema.json",
+  "title": "CrossRuntimeBench Benchmark Result Schema",
+  "description": "Canonical JSON schema describing the structure and types of a benchmark run result produced by CrossRuntimeBench library. Uses PascalCase property names for cross-runtime compatibility (C#, Java, Node.js). Version 1.0.0",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["ExportDate", "BenchmarkName", "Metrics", "Environment"],
+  "properties": {
+    "SchemaVersion": { 
+      "type": "string", 
+      "description": "Semantic version of this schema (e.g., 1.0.0)", 
+      "default": "1.0.0" 
+    },
+    "ExportDate": { 
+      "type": "string", 
+      "format": "date-time", 
+      "description": "UTC timestamp when the report was exported (ISO 8601)." 
+    },
+    "LibraryVersion": {
+      "type": "string",
+      "description": "Version of the CrossRuntimeBench library that generated this result."
+    },
+    "BenchmarkName": { 
+      "type": "string", 
+      "description": "Human-readable benchmark identifier." 
+    },
+    "Metrics": {
+      "type": "object",
+      "description": "Core benchmark metrics including timing, memory, CPU, and quality indicators.",
+      "required": ["Timing", "AllMeasurementsNs"],
+      "properties": {
+        "Timing": {
+          "type": "object",
+          "description": "Statistical timing metrics from benchmark execution.",
+          "required": ["MeanNs", "MedianNs", "StddevNs", "MinNs", "MaxNs", "SampleCount", "CvPercent"],
+          "properties": {
+            "MeanNs": { "type": "number", "description": "Mean time in nanoseconds." },
+            "MedianNs": { "type": "number", "description": "Median time in nanoseconds." },
+            "StddevNs": { "type": "number", "description": "Standard deviation in nanoseconds." },
+            "MinNs": { "type": "number", "description": "Minimum observed time in nanoseconds." },
+            "MaxNs": { "type": "number", "description": "Maximum observed time in nanoseconds." },
+            "MeanMs": { "type": "number", "description": "Mean in milliseconds for convenience." },
+            "MedianMs": { "type": "number", "description": "Median in milliseconds for convenience." },
+            "StdDevMs": { "type": "number", "description": "Standard deviation in milliseconds." },
+            "MinMs": { "type": "number", "description": "Minimum in milliseconds." },
+            "MaxMs": { "type": "number", "description": "Maximum in milliseconds." },
+            "SampleCount": { "type": "integer", "minimum": 1, "description": "Number of samples collected." },
+            "CvPercent": { "type": "number", "description": "Coefficient of variation in percent (stddev/mean*100)." }
+          }
+        },
+        "Throughput": {
+          "type": "object",
+          "description": "Throughput metrics derived from timing.",
+          "properties": {
+            "OpsPerSecond": { "type": "number", "description": "Estimated operations per second (1e9 / mean_ns)." }
+          }
+        },
+        "Quality": {
+          "type": "object",
+          "description": "Quality metrics indicating measurement reliability.",
+          "properties": {
+            "CvPercent": { "type": "number", "description": "Coefficient of variation percentage." },
+            "SampleCount": { "type": "integer", "description": "Total samples in measurement." },
+            "OutliersRemoved": { "type": "integer", "description": "Number of outliers filtered." },
+            "OutlierDetectionMethod": { 
+              "type": "string", 
+              "enum": ["IQR", "MAD", "ZScore", "Grubbs", "None"],
+              "description": "Method used for outlier detection."
+            },
+            "Interpretation": { 
+              "type": "string", 
+              "enum": ["EXCELLENT", "GOOD", "FAIR", "POOR"],
+              "description": "Quality classification based on CV%."
+            },
+            "ProcessIsolated": { "type": "boolean", "description": "Whether benchmark ran in isolated process." },
+            "ForkNumber": { "type": "integer", "description": "Current fork number (1-based)." },
+            "ForkCount": { "type": "integer", "description": "Total number of forks." }
+          }
+        },
+        "ConfidenceInterval": {
+          "type": "object",
+          "description": "95% Confidence Interval for the mean (t-distribution based).",
+          "properties": {
+            "LowerNs": { "type": "number", "description": "Lower bound in nanoseconds." },
+            "UpperNs": { "type": "number", "description": "Upper bound in nanoseconds." },
+            "LowerMs": { "type": "number", "description": "Lower bound in milliseconds." },
+            "UpperMs": { "type": "number", "description": "Upper bound in milliseconds." },
+            "MarginOfErrorPercent": { "type": "number", "description": "Relative margin of error as percentage." },
+            "ConfidenceLevel": { "type": "number", "default": 0.95, "description": "Confidence level (default 0.95 = 95%)." }
+          }
+        },
+        "Memory": {
+          "type": "object",
+          "description": "Memory usage metrics during benchmark.",
+          "properties": {
+            "RssBytes": { "type": "integer", "description": "Resident Set Size in bytes." },
+            "HeapBytes": { "type": "integer", "description": "Heap used bytes." },
+            "TotalBytes": { "type": "integer", "description": "Total allocated memory." },
+            "PrivateMemoryBytes": { "type": "integer", "description": "Private memory bytes (Windows/.NET)." },
+            "PagedMemoryBytes": { "type": "integer", "description": "Paged memory bytes." },
+            "ManagedMemoryBytes": { "type": "integer", "description": "Managed heap bytes (.NET/JVM)." },
+            "RssFormatted": { "type": "string", "description": "Human-readable RSS." },
+            "HeapFormatted": { "type": "string", "description": "Human-readable heap size." },
+            "TotalFormatted": { "type": "string", "description": "Human-readable total memory." },
+            "TimestampUtc": { "type": "string", "format": "date-time" }
+          }
+        },
+        "Cpu": {
+          "type": "object",
+          "description": "CPU usage metrics during benchmark.",
+          "properties": {
+            "UserTimeMs": { "type": "number", "description": "User CPU time in milliseconds." },
+            "SystemTimeMs": { "type": "number", "description": "System CPU time in milliseconds." },
+            "TotalCpuTimeMs": { "type": "number", "description": "Total CPU time in milliseconds." },
+            "CpuUsagePercent": { "type": "number", "description": "CPU usage percentage." },
+            "ProcessorCount": { "type": "integer", "description": "Number of CPU cores." },
+            "TimestampUtc": { "type": "string", "format": "date-time" }
+          }
+        },
+        "Gc": {
+          "type": "object",
+          "description": "Garbage collection metrics.",
+          "properties": {
+            "Gen0Collections": { "type": "integer", "description": "Generation 0 collections." },
+            "Gen1Collections": { "type": "integer", "description": "Generation 1 collections." },
+            "Gen2Collections": { "type": "integer", "description": "Generation 2 collections." },
+            "TotalCollections": { "type": "integer", "description": "Total GC collections." },
+            "HeapSizeBytes": { "type": "integer", "description": "Current heap size." },
+            "TotalMemoryBytes": { "type": "integer", "description": "Total allocated memory." },
+            "TotalHeapFormatted": { "type": "string", "description": "Human-readable heap size." },
+            "TimestampUtc": { "type": "string", "format": "date-time" },
+            "Note": { "type": "string", "description": "Additional GC notes." }
+          }
+        },
+        "HardwareCounters": {
+          "type": "object",
+          "description": "Hardware performance counters (platform-dependent availability).",
+          "properties": {
+            "IsAvailable": { "type": "boolean", "description": "Whether hardware counters are available." },
+            "Cycles": { "type": "integer", "description": "CPU cycles." },
+            "Instructions": { "type": "integer", "description": "CPU instructions executed." },
+            "CyclesPerInstruction": { "type": "number", "description": "CPI metric." },
+            "InstructionsPerCycle": { "type": "number", "description": "IPC metric." },
+            "CpuTimePercent": { "type": "number" },
+            "WorkingSetDeltaBytes": { "type": "integer" },
+            "PageFaults": { "type": "integer" },
+            "AllocatedBytes": { "type": "integer" },
+            "Note": { "type": "string", "description": "Fallback reason or additional notes." }
+          }
+        },
+        "AllMeasurementsNs": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Raw timing samples (nanoseconds) used for analysis."
+        },
+        "FilteredOutliers": { "type": "integer", "description": "Number of outliers removed." },
+        "OutlierDetectionMethod": { 
+          "type": "string", 
+          "enum": ["IQR", "MAD", "ZScore", "Grubbs", "None"], 
+          "description": "Method used for outlier detection." 
+        },
+        "IsProcessIsolated": { "type": "boolean", "description": "Whether benchmark ran in isolated process (fork)." },
+        "ForkNumber": { "type": "integer", "description": "Current fork number (1-based)." },
+        "ForkCount": { "type": "integer", "description": "Total number of forks." },
+        "Notes": { "type": "string", "description": "Additional notes about the benchmark run." }
+      },
+      "additionalProperties": true
+    },
+    "Configuration": {
+      "type": "object",
+      "description": "Benchmark configuration used for this run.",
+      "properties": {
+        "WarmupIterations": { "type": "integer", "description": "Number of warmup iterations." },
+        "MeasurementIterations": { "type": "integer", "description": "Number of measurement iterations." },
+        "Forks": { "type": "integer", "description": "Number of forks used." },
+        "AdaptiveWarmup": { "type": "boolean", "description": "Whether adaptive warmup was enabled." },
+        "ForceGC": { "type": "boolean", "description": "Whether GC was forced between iterations." },
+        "OutlierDetectionMethod": { 
+          "type": "string", 
+          "enum": ["IQR", "MAD", "ZScore", "Grubbs", "None"] 
+        },
+        "TargetCvPercent": { "type": "number", "description": "Target CV% for adaptive warmup." },
+        "CvStabilityWindow": { "type": "integer", "description": "Window size for CV% stability check." }
+      },
+      "additionalProperties": true
+    },
+    "Environment": {
+      "type": "object",
+      "description": "Environment information where benchmark was executed.",
+      "required": ["OsVersion", "ProcessorCount", "TimestampUtc"],
+      "properties": {
+        "OsVersion": { "type": "string", "description": "Operating system name and version." },
+        "OsName": { "type": "string", "description": "Operating system name." },
+        "ProcessorCount": { "type": "integer", "description": "Number of logical CPUs." },
+        "CpuModel": { "type": "string", "description": "CPU model name." },
+        "CpuCores": { "type": "integer", "description": "Number of CPU cores." },
+        "MachineName": { "type": "string", "description": "Hostname of the machine." },
+        "RuntimeName": { "type": "string", "description": "Runtime name (e.g., .NET, JVM, Node.js)." },
+        "RuntimeVersion": { "type": "string", "description": "Runtime version." },
+        "NodeVersion": { "type": "string", "description": "Node.js version (Node.js only)." },
+        "JavaVersion": { "type": "string", "description": "Java version (JVM only)." },
+        "DotNetVersion": { "type": "string", "description": ".NET version (C# only)." },
+        "Runtime": { "type": "string", "description": "Full runtime identifier." },
+        "TimestampUtc": { "type": "string", "format": "date-time", "description": "When environment was captured." }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
